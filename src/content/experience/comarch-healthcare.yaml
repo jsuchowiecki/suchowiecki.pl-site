@@ -1,0 +1,8 @@
+company: Comarch Healthcare
+location: Wrocław, Poland
+summary: I was the team’s first and only QA engineer. The team built electronic health records and systems for managing healthcare facilities.
+roles:
+  - { title: Software Quality Assurance Engineer, start: '2019-01', end: '2021-05' }
+highlights:
+  - text: I set up the team’s QA practices and release test plans.
+  - text: I wrote regression tests for the main user workflows in Cypress and TypeScript, and also tested the Android and iOS apps.

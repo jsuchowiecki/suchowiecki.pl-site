@@ -1,0 +1,92 @@
+---
+/** Tools grouped by use. Every line links to the job where the tool was used. */
+import { getEntry } from 'astro:content';
+import { skills } from '../lib/skills';
+
+const groups = await Promise.all(
+  skills.map(async ({ use, tools }) => ({
+    use,
+    tools: await Promise.all(
+      tools.map(async ({ names, jobs }) => ({
+        names,
+        jobs: await Promise.all(
+          jobs.map(async (id) => {
+            const job = await getEntry('experience', id);
+            if (!job) throw new Error(`Skill "${names}" points to an unknown job "${id}"`);
+            return { id, company: job.data.company };
+          }),
+        ),
+      })),
+    ),
+  })),
+);
+---
+
+<section class="skills" aria-labelledby="skills">
+  <h2 id="skills">Tools, and where I used them</h2>
+  {groups.map(({ use, tools }) => (
+    <div class="skill-group">
+      <h3>{use}</h3>
+      <ul>
+        {tools.map(({ names, jobs }) => (
+          <li>
+            <span>{names}</span>
+            <span class="skill-jobs">
+              {jobs.map(({ id, company }, i) => (
+                <>
+                  {i > 0 && ', '}
+                  <a href={`#${id}`}>{company}</a>
+                </>
+              ))}
+            </span>
+          </li>
+        ))}
+      </ul>
+    </div>
+  ))}
+</section>
+
+<style is:global>
+  .skills {
+    padding-top: var(--space-xl);
+  }
+  .skill-group {
+    margin-top: 2.25rem;
+  }
+  .sheet .skill-group h3 {
+    font: 600 var(--text-label) / 1.35 var(--font-label);
+    letter-spacing: 0;
+  }
+  .skill-group ul {
+    margin: 0.6rem 0 0;
+    padding: 0;
+    list-style: none;
+  }
+  .skill-group li {
+    padding: 0.35rem 0;
+  }
+  .skill-jobs {
+    display: block;
+    font: 400 var(--text-label) / 1.6 var(--font-label);
+  }
+  @container sheet (min-width: 60rem) {
+    .skill-group {
+      display: grid;
+      grid-template-columns: 34.6% minmax(0, 1fr);
+      align-items: baseline;
+      margin-top: 1.75rem;
+    }
+    .skills h2 + .skill-group {
+      margin-top: 3rem;
+    }
+    .skill-group ul {
+      margin: 0;
+    }
+    .skill-group li {
+      display: grid;
+      grid-template-columns: 55% minmax(0, 1fr);
+      gap: 2rem;
+      align-items: baseline;
+    }
+  }
+</style>

@@ -1,0 +1,228 @@
+---
+/** The whole career on one time axis, in one look. The texts stand below it, in CareerList. */
+import { getCollection } from 'astro:content';
+import { education } from '../lib/education';
+import { LABEL_FITS_FROM, MONTHS, axisYears, spanOf } from '../lib/timeline';
+
+const year = (date?: string) => date?.slice(0, 4) ?? 'today';
+const jobs = (await getCollection('experience'))
+  .map(({ id, data }) => {
+    const roles = data.roles.toSorted((a, b) => a.start.localeCompare(b.start));
+    const start = roles[0]!.start;
+    const end = roles.at(-1)!.end;
+    return { id, company: data.company, roles, start, end, ...spanOf({ start, end }) };
+  })
+  .sort((a, b) => a.from - b.from);
+
+// Jobs that follow each other share a row. A job that overlaps an earlier one gets the next row.
+const rowEnds: number[] = [];
+const placed = jobs.map((job) => {
+  let row = rowEnds.findIndex((end) => end <= job.from);
+  if (row < 0) row = rowEnds.length;
+  rowEnds[row] = job.to;
+  return { ...job, row: row + 3 };
+});
+/** A shorter study bar shows the degree alone. About gives the full name. */
+const SUBJECT_FITS_FROM = 36;
+const place = (from: number, to: number) => `--from: ${from}; --to: ${to};`;
+---
+
+<div class="chart" style={`--months: ${MONTHS};`}>
+  <div class="chart-years" aria-hidden="true">
+    {axisYears().map(({ year: label, line }) => (
+      <span style={`--from: ${line};`}>{label}</span>
+    ))}
+  </div>
+
+  {education.map((item) => {
+    const { from, to, months } = spanOf(item);
+    return (
+      <p
+        class:list={['chart-row', months < SUBJECT_FITS_FROM && 'study-short']}
+        style={`${place(from, to)} --row: 2;`}
+      >
+        <span class="bar bar-study" />
+        <span class="chart-name on-study">
+          <span>
+            {item.degree} <span class="study-subject">{item.subject}</span>
+          </span>
+          <span class="chart-dates">{item.years}</span>
+        </span>
+      </p>
+    );
+  })}
+
+  {placed.map(({ id, company, roles, start, end, from, to, months, row }) => (
+    <p
+      class:list={['chart-row', months < LABEL_FITS_FROM && 'chart-short']}
+      style={`${place(from, to)} --row: ${row};`}
+    >
+      {roles.map((role, i) => {
+        const span = spanOf(role);
+        const last = i === roles.length - 1;
+        return (
+          <span
+            class={`bar bar-${!last ? 'recent' : end ? 'past' : 'now'}`}
+            style={place(span.from, span.to)}
+          >
+            {i > 0 && role.level && `${role.level} since ${year(role.start)}`}
+          </span>
+        );
+      })}
+      <span class:list={['chart-name', end && roles.length === 1 ? 'on-past' : 'on-now']}>
+        <a href={`#${id}`}>{company}</a>
+        <span class="chart-dates">
+          {year(start)} to {year(end)}
+        </span>
+      </span>
+    </p>
+  ))}
+
+  <span class="chart-today" aria-hidden="true">
+    Today
+  </span>
+</div>
+
+<style is:global>
+  .chart {
+    display: grid;
+    grid-template-columns: repeat(var(--months), minmax(0, 1fr));
+    padding: var(--card-pad) 0;
+    margin: 0 var(--card-pad);
+    font: 400 var(--text-label) / 1.3 var(--font-label);
+  }
+  .chart-row {
+    display: contents;
+  }
+  .chart .bar {
+    grid-row: var(--row);
+    grid-column: var(--from) / var(--to);
+    height: 2.5rem;
+    margin-right: 2px;
+    border-radius: 3px;
+  }
+  .chart-name > :first-child {
+    overflow-wrap: normal;
+  }
+  .chart-today {
+    color: var(--color-today);
+    grid-column: 1 / -1;
+    justify-self: end;
+    font-weight: 600;
+  }
+
+  /* Narrow: every name stands above its own bar. */
+  @container sheet (max-width: 70.99rem) {
+    .chart {
+      padding-bottom: 0;
+      margin-bottom: 1.25rem;
+      border-right: 2px solid var(--color-today);
+    }
+    .chart-row {
+      display: grid;
+      grid-template-columns: subgrid;
+      grid-column: 1 / -1;
+      margin-bottom: 1.1rem;
+    }
+    .chart .bar {
+      grid-row: 2;
+      height: 1.75rem;
+      font-size: 0;
+    }
+    .chart-name {
+      display: flex;
+      grid-column: 1 / -1;
+      justify-content: space-between;
+      padding: 0 0.75rem 0.3rem 0;
+    }
+    .chart-dates {
+      color: var(--color-muted);
+    }
+    .chart-years,
+    .chart-row + .chart-today {
+      display: none;
+    }
+  }
+
+  /* Wide: names stand on the bars, under the years. */
+  @container sheet (min-width: 71rem) {
+    .chart {
+      position: relative;
+      row-gap: 0.5rem;
+    }
+    /* Amber means today and nothing else. */
+    .chart::after {
+      position: absolute;
+      inset: var(--card-pad) 0 calc(var(--card-pad) + 1.75rem) auto;
+      width: 2px;
+      background: var(--color-today);
+      content: '';
+    }
+    .chart-years {
+      display: grid;
+      grid-template-columns: subgrid;
+      grid-row: 1;
+      grid-column: 1 / -1;
+      padding-bottom: 0.4rem;
+      border-bottom: 1px solid var(--color-line);
+      color: var(--color-muted);
+    }
+    .chart-years span {
+      grid-column: var(--from) / span 5;
+      white-space: nowrap;
+    }
+    .chart .bar {
+      display: flex;
+      align-items: center;
+      padding-left: 0.75rem;
+      color: var(--color-on-now);
+      white-space: nowrap;
+    }
+    .chart .bar:empty {
+      padding: 0;
+    }
+    .chart-name {
+      display: flex;
+      z-index: 1;
+      grid-row: var(--row);
+      grid-column: var(--from) / var(--to);
+      align-items: center;
+      padding-left: 0.75rem;
+      font-weight: 500;
+      white-space: nowrap;
+    }
+    .chart-name.on-study {
+      color: var(--color-on-study);
+      font-weight: 400;
+    }
+    .sheet .on-past a {
+      color: var(--color-on-past);
+    }
+    .sheet .on-now a {
+      color: var(--color-on-now);
+    }
+    .chart-short .chart-name {
+      grid-column: 1 / var(--from);
+      justify-content: end;
+      padding-right: 0.9rem;
+    }
+    .sheet .chart-short .chart-name a {
+      color: var(--color-text);
+    }
+    .chart-dates {
+      display: none;
+    }
+    .chart-today {
+      grid-row: 5;
+    }
+  }
+  @container sheet (min-width: 71rem) {
+    .study-short .study-subject {
+      display: none;
+    }
+    .chart .on-study {
+      padding-left: 0.6rem;
+      font-size: 0.9375rem;
+    }
+  }
+</style>

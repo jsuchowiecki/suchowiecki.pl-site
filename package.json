@@ -1,0 +1,40 @@
+{
+  "name": "suchowiecki.pl",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=22.23.4"
+  },
+  "scripts": {
+    "prepare": "git config core.hooksPath .githooks",
+    "dev": "astro dev",
+    "build": "astro build",
+    "preview": "astro preview",
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
+    "typecheck": "astro check",
+    "check:dist": "node scripts/check-dist.mjs",
+    "test": "playwright test",
+    "deploy": "node scripts/deploy.mjs",
+    "og-image": "node scripts/og-image.mjs",
+    "favicon": "node scripts/favicon.mjs",
+    "record-run": "node scripts/record-run.mjs",
+    "verify": "npm run format:check && npm run typecheck && npm run build && npm run check:dist && npm run test"
+  },
+  "dependencies": {
+    "@astrojs/mdx": "8.2.1",
+    "@astrojs/sitemap": "3.7.8",
+    "@fontsource-variable/atkinson-hyperlegible-next": "6.0.0",
+    "@fontsource/b612-mono": "6.0.0",
+    "astro": "7.5.3"
+  },
+  "devDependencies": {
+    "@astrojs/check": "0.9.12",
+    "@axe-core/playwright": "4.14.1",
+    "@playwright/test": "1.66.1",
+    "@types/node": "24.19.5",
+    "prettier": "3.10.3",
+    "prettier-plugin-astro": "1.1.2",
+    "typescript": "6.0.3"
+  }
+}

@@ -1,0 +1,17 @@
+---
+/** Text from a data file. "[?]" at the end shows the sentence as not confirmed yet. */
+import Pending from './Pending.astro';
+
+interface Props {
+  text: string;
+}
+const [text, mark] = Astro.props.text.split(/ (?=\[\?\]$)/);
+---
+
+{text}
+{mark && (
+  <>
+    {' '}
+    <Pending />
+  </>
+)}

@@ -1,0 +1,31 @@
+{
+  "date": "2026-12-31",
+  "tests": 180,
+  "steps": [
+    {
+      "label": "Formatting",
+      "from": 0,
+      "to": 744
+    },
+    {
+      "label": "Types",
+      "from": 744,
+      "to": 4540
+    },
+    {
+      "label": "Build",
+      "from": 4540,
+      "to": 6238
+    },
+    {
+      "label": "Release rules",
+      "from": 6238,
+      "to": 6428
+    },
+    {
+      "label": "Browser tests",
+      "from": 6428,
+      "to": 40716
+    }
+  ]
+}

@@ -1,0 +1,164 @@
+---
+import { render } from 'astro:content';
+import CaseFigure from '../../components/CaseFigure.astro';
+import CaseResult from '../../components/CaseResult.astro';
+import Base from '../../layouts/Base.astro';
+import {
+  assertRequiredSections,
+  getVisibleCaseStudies,
+  isPublishable,
+} from '../../lib/case-studies';
+import { figureCaptions } from '../../lib/figure-captions';
+
+export async function getStaticPaths() {
+  const caseStudies = await getVisibleCaseStudies();
+  return caseStudies.map((entry) => ({ params: { id: entry.id }, props: { entry } }));
+}
+
+const { entry } = Astro.props;
+const { Content, headings } = await render(entry);
+if (isPublishable(entry.data)) assertRequiredSections(entry.id, headings);
+---
+
+<Base title={entry.data.title} description={entry.data.summary} type="article">
+  <article>
+    <header class="page-head case-head">
+      <p class="label">
+        <a href="/engineering/">Engineering</a>
+      </p>
+      <h1>{entry.data.title}</h1>
+      <p class="lead">{entry.data.summary}</p>
+      {entry.data.result && <CaseResult {...entry.data.result} />}
+    </header>
+    <div class="panel case-cover">
+      <figure>
+        <CaseFigure id={entry.id} />
+        <figcaption class="label muted">{figureCaptions[entry.id]}</figcaption>
+      </figure>
+      <dl>
+        <div>
+          <dt>Product</dt>
+          <dd>{entry.data.product}</dd>
+        </div>
+        <div>
+          <dt>Role</dt>
+          <dd>{entry.data.role}</dd>
+        </div>
+        <div>
+          <dt>Stack</dt>
+          <dd>{entry.data.stack.join(', ')}</dd>
+        </div>
+      </dl>
+    </div>
+    <div class="case-body">
+      <nav class="label" aria-label="On this page">
+        <ul>
+          {headings
+            .filter(({ depth }) => depth === 2)
+            .map(({ slug, text }) => (
+              <li>
+                <a href={`#${slug}`}>{text}</a>
+              </li>
+            ))}
+        </ul>
+      </nav>
+      <div class="case-prose">
+        <Content />
+      </div>
+    </div>
+  </article>
+</Base>
+
+<style is:global>
+  .case-head .label {
+    margin-bottom: 1rem;
+  }
+  .sheet .case-head h1 {
+    font-size: clamp(2rem, 1.75rem + 1.1cqi, 2.75rem);
+    line-height: 1.08;
+  }
+  .case-cover {
+    overflow: hidden;
+  }
+  .case-head .result {
+    max-width: 32rem;
+    margin-top: 1.5rem;
+  }
+  .case-cover figcaption {
+    border-top: 1px solid var(--color-line);
+    padding: 0.9rem var(--card-pad);
+  }
+  .case-cover svg {
+    max-height: 20rem;
+  }
+  .case-cover dl {
+    display: grid;
+    gap: 1rem 2rem;
+    margin: 0;
+    padding: var(--card-pad);
+    border-top: 1px solid var(--color-line);
+    font: 400 var(--text-label) / 1.4 var(--font-label);
+  }
+  .case-cover dt {
+    color: var(--color-muted);
+  }
+  .case-cover dd {
+    margin: 0;
+  }
+  .case-body {
+    padding-top: var(--space-l);
+  }
+  .case-body nav {
+    display: none;
+  }
+  .case-prose > * {
+    max-width: var(--measure);
+    margin: 1rem 0 0;
+  }
+  .sheet .case-prose h2 {
+    margin-top: var(--space-l);
+    font-size: clamp(1.375rem, 1.3rem + 0.35cqi, 1.625rem);
+  }
+  .sheet .case-prose h2:first-child {
+    margin-top: 0;
+  }
+  .case-prose pre {
+    margin: 1.5rem 0;
+  }
+  @container sheet (min-width: 48rem) {
+    .case-cover dl {
+      grid-template-columns: repeat(3, 1fr);
+    }
+    .case-cover .figure-panes {
+      grid-template-columns: 1fr 1fr;
+      gap: 1.5rem;
+    }
+  }
+  @container sheet (min-width: 60rem) {
+    .case-body {
+      display: grid;
+      grid-template-columns: 34.6% minmax(0, 1fr);
+      align-items: start;
+      padding-top: var(--space-xl);
+    }
+    .case-body nav {
+      position: sticky;
+      top: 6rem;
+      display: block;
+    }
+    .case-body nav ul {
+      margin: 0;
+      padding: 0;
+      list-style: none;
+    }
+    .sheet .case-body nav a {
+      display: inline-block;
+      padding: 0.35rem 0;
+      color: var(--color-muted);
+      text-decoration: none;
+    }
+    .sheet .case-body nav a:hover {
+      color: var(--color-text);
+    }
+  }
+</style>

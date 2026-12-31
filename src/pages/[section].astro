@@ -1,0 +1,23 @@
+---
+/** Engineering. The page exists only while it has a case study to show. */
+import CaseList from '../components/CaseList.astro';
+import SiteChecks from '../components/SiteChecks.astro';
+import Base from '../layouts/Base.astro';
+import { getVisibleCaseStudies } from '../lib/case-studies';
+
+export async function getStaticPaths() {
+  const cases = await getVisibleCaseStudies();
+  return cases.length > 0 ? [{ params: { section: 'engineering' }, props: { cases } }] : [];
+}
+const { cases } = Astro.props;
+---
+
+<Base title="Engineering" description="Technical case studies by Jędrzej Suchowiecki.">
+  <header class="page-head">
+    <h1>Engineering</h1>
+    <p class="lead">Problems where the results looked fine but weren’t.</p>
+  </header>
+  <CaseList cases={cases} heading="h2" />
+
+  <SiteChecks />
+</Base>

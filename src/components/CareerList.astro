@@ -1,0 +1,108 @@
+---
+/** Jobs from the most important: dates on the left, the work on the right. */
+import { formatMonth } from '../lib/dates';
+import { getJobs } from '../lib/jobs';
+import Copy from './Copy.astro';
+import Highlights from './Highlights.astro';
+
+const jobs = await getJobs();
+const until = (end?: string) => (end ? formatMonth(end) : 'today');
+---
+
+<div class="jobs">
+  {jobs.map(({ id, data, roles, start, end }, index) => (
+    <article>
+      <p class="label muted">
+        {formatMonth(start)} to {until(end)}
+      </p>
+      <div>
+        <h3 id={id}>{data.url ? <a href={data.url}>{data.company}</a> : data.company}</h3>
+        <p class="label">
+          {roles.map((role) => (
+            <span class="job-role">
+              {role.title}
+              {roles.length > 1 && (
+                <span class="muted">
+                  , {formatMonth(role.start)} to {until(role.end)}
+                </span>
+              )}
+            </span>
+          ))}
+        </p>
+        <p class="muted">
+          <Copy text={data.summary} />
+        </p>
+        <details open={index === 0}>
+          <summary>{end ? 'What I did there' : 'What I do there'}</summary>
+          <Highlights highlights={data.highlights} />
+        </details>
+      </div>
+    </article>
+  ))}
+</div>
+
+<style is:global>
+  .jobs article {
+    display: grid;
+    gap: 0.4rem 0;
+    padding: var(--card-pad);
+    border-top: 1px solid var(--color-line);
+  }
+  .sheet .jobs h3 {
+    font-size: var(--text-card);
+  }
+  .jobs p {
+    max-width: var(--measure);
+  }
+  .jobs h3 + .label {
+    margin: 0.4rem 0 0.75rem;
+  }
+  .jobs details {
+    margin-top: 0.75rem;
+  }
+  .jobs summary {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.6rem;
+    min-height: 2.75rem;
+    cursor: pointer;
+    list-style: none;
+  }
+  .jobs summary::-webkit-details-marker {
+    display: none;
+  }
+  .jobs summary::before {
+    width: 0.5rem;
+    height: 0.5rem;
+    border: solid var(--color-muted);
+    border-width: 0 1.5px 1.5px 0;
+    content: '';
+    transform: translateY(-0.15rem) rotate(45deg);
+  }
+  .jobs [open] > summary::before {
+    transform: translateY(0.1rem) rotate(225deg);
+  }
+  .jobs summary:hover {
+    text-decoration: underline;
+    text-underline-offset: 0.18em;
+  }
+  .jobs details ul {
+    max-width: var(--measure);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  .jobs details li {
+    padding: 0.75rem 0;
+    border-top: 1px solid var(--color-line);
+  }
+  .job-role {
+    display: block;
+  }
+  @container sheet (min-width: 60rem) {
+    .jobs article {
+      grid-template-columns: 34.6% minmax(0, 1fr);
+      align-items: baseline;
+    }
+  }
+</style>

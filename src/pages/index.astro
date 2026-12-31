@@ -1,0 +1,140 @@
+---
+import { existsSync } from 'node:fs';
+import CareerChart from '../components/CareerChart.astro';
+import CareerList from '../components/CareerList.astro';
+import CaseList from '../components/CaseList.astro';
+import Base from '../layouts/Base.astro';
+import { getVisibleCaseStudies } from '../lib/case-studies';
+import { site } from '../lib/site';
+
+const cases = await getVisibleCaseStudies();
+const hasCv = existsSync(`public${site.cv}`);
+---
+
+<Base>
+  <div class="intro">
+    <h1>{site.name}</h1>
+    <p class="intro-role">{site.role}</p>
+    <p class="lead">
+      I work on healthcare software, from the product code to the release pipeline. I build test
+      automation, set up CI, fix bugs in the backend and frontend, and look into what breaks in
+      production.
+    </p>
+    <ul class="tags" aria-label="Main technologies">
+      {site.tools.map((tool) => (
+        <li>{tool}</li>
+      ))}
+    </ul>
+    <ul class="intro-facts label">
+      <li>{site.city}</li>
+      <li>{site.workMode}</li>
+      {site.email && (
+        <li>
+          <a href={`mailto:${site.email}`}>{site.email}</a>
+        </li>
+      )}
+      <li>
+        <a href={site.linkedin}>LinkedIn</a>
+      </li>
+      <li>
+        <a href={site.github}>GitHub</a>
+      </li>
+      <li>{hasCv ? <a href={site.cv}>CV (PDF)</a> : <span data-todo>CV (PDF)</span>}</li>
+    </ul>
+  </div>
+
+  <section class="section" aria-labelledby="experience">
+    <h2 id="experience">Experience</h2>
+    <p class="lead">
+      I’ve been the only QA engineer on two product teams. Since 2026 I also write production code
+      part-time: I develop a clinical publishing platform, from features and database migrations to
+      the release pipeline.
+    </p>
+    <div class="panel">
+      <CareerChart />
+      <CareerList />
+    </div>
+  </section>
+
+  {cases.length > 0 && (
+    <section class="section" aria-labelledby="engineering">
+      <h2 id="engineering">Engineering</h2>
+      <CaseList cases={cases} heading="h3" />
+    </section>
+  )}
+
+  <section class="section home-about" aria-labelledby="about">
+    <h2 id="about">About</h2>
+    <div>
+      <p>
+        I have a degree in biomedical engineering and have worked on healthcare software since 2019.
+      </p>
+      <p>
+        Outside work I shoot air pistol and rapid fire pistol. I also skydive and do martial arts.
+      </p>
+      <p>
+        <a href="/about/">Education, certifications and more</a>
+      </p>
+    </div>
+  </section>
+</Base>
+
+<style is:global>
+  .intro {
+    padding: clamp(2.5rem, 6cqi, 5.5rem) 0 clamp(2.5rem, 5cqi, 4.5rem);
+  }
+  .intro-role {
+    margin-top: 0.6rem;
+    font-size: var(--text-card);
+    font-weight: 500;
+    line-height: 1.3;
+  }
+  .intro .lead {
+    max-width: 34em;
+    margin-top: 1rem;
+  }
+  .intro .tags {
+    margin-top: 1rem;
+  }
+  .intro-facts {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem 1.25rem;
+    margin: 1rem 0 0;
+    padding: 0;
+    list-style: none;
+  }
+  .intro-facts li {
+    display: flex;
+    align-items: center;
+    min-height: 2.75rem;
+  }
+  .intro-facts a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 2.75rem;
+    padding: 0 1rem;
+    border: 1px solid var(--color-line);
+    border-radius: var(--radius);
+    background: var(--color-panel);
+    text-decoration: none;
+  }
+  .intro-facts a:hover {
+    border-color: var(--color-muted);
+    background: var(--color-raised);
+  }
+  .home-about > div {
+    display: grid;
+    gap: 1rem;
+    max-width: var(--measure);
+  }
+  .home-about h2 {
+    margin-bottom: 1.5rem;
+  }
+  @container sheet (min-width: 60rem) {
+    .home-about {
+      display: grid;
+      grid-template-columns: 34.6% minmax(0, 1fr);
+    }
+  }
+</style>

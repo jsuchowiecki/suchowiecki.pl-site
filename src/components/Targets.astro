@@ -1,0 +1,58 @@
+---
+/** Two ISSF targets at one scale: 1 SVG unit is 1 mm. Ring diameters: ISSF Technical Rules 6.3.4.4 and 6.3.4.6. */
+const airPistol = {
+  rings: [155.5, 139.5, 123.5, 107.5, 91.5, 75.5, 59.5, 43.5, 27.5, 11.5, 5],
+  black: 59.5,
+};
+const rapidFire = { rings: [500, 420, 340, 260, 180, 100, 50], black: 500 };
+const targets = [
+  { ...airPistol, x: 90 },
+  { ...rapidFire, x: 465 },
+];
+---
+
+<figure class="targets">
+  <svg
+    viewBox="0 0 720 504"
+    role="img"
+    aria-label="Air pistol target next to a rapid fire pistol target, which is over three times wider"
+  >
+    {targets.map(({ rings, black, x }) =>
+      rings.map((diameter) => (
+        <circle
+          cx={x}
+          cy="252"
+          r={diameter / 2}
+          class:list={[diameter === black && 'black', diameter < black && 'on-black']}
+        />
+      )),
+    )}
+  </svg>
+  <figcaption class="label muted">
+    Air pistol target, shot from 10 metres, and rapid fire pistol target, shot from 25 metres. Same
+    scale.
+  </figcaption>
+</figure>
+
+<style is:global>
+  .targets svg {
+    display: block;
+    width: 100%;
+    height: auto;
+  }
+  .targets circle {
+    fill: none;
+    stroke: var(--color-muted);
+    stroke-width: 1.4;
+  }
+  .targets .black {
+    fill: var(--color-raised);
+    stroke: var(--color-line);
+  }
+  .targets .on-black {
+    stroke: var(--color-bar-recent);
+  }
+  .targets figcaption {
+    margin-top: 0.75rem;
+  }
+</style>

@@ -1,0 +1,402 @@
+:root {
+  /* Dark only. Three surface levels, one accent. */
+  color-scheme: dark;
+  --color-bg: #10151d;
+  --color-panel: #161c26;
+  --color-raised: #1e2632;
+  --color-line: #2d3745;
+  --color-text: #e4e8ee;
+  --color-muted: #a5afbd;
+  --color-link: #e4e8ee;
+  /* The accent marks today on the chart, a difference in a figure, and an open sentence. */
+  --color-accent: #d9b36c;
+  --color-today: var(--color-accent);
+  /* Time bars: the later the period, the brighter the bar. */
+  --color-bar-study: #2d3745;
+  --color-bar-past: #53637a;
+  --color-bar-recent: #8f9fb4;
+  --color-bar-now: #c8d1dd;
+  --color-on-study: #e4e8ee;
+  --color-on-past: #fff;
+  --color-on-now: #10151d;
+  --font-body:
+    'Atkinson Hyperlegible Next Variable', 'Atkinson Hyperlegible Next', Verdana, sans-serif;
+  --font-label: var(--font-body);
+  --font-code: 'B612 Mono', ui-monospace, monospace;
+  --text-label: 0.9375rem;
+  --text-body: 1.0625rem;
+  --text-lead: clamp(1.1875rem, 1.1rem + 0.4cqi, 1.3125rem);
+  --text-card: clamp(1.25rem, 1.15rem + 0.35cqi, 1.4375rem);
+  --text-title: clamp(1.5rem, 1.35rem + 0.6cqi, 1.875rem);
+  --text-page: clamp(2.25rem, 1.9rem + 1.4cqi, 3.125rem);
+  --space-s: 0.75rem;
+  --space-m: 1.5rem;
+  --space-l: 3rem;
+  --space-xl: clamp(3.5rem, 2.75rem + 3cqi, 5.5rem);
+  --gutter: max(clamp(1rem, 3.4cqi, 3rem), (100cqi - 75rem) / 2);
+  --card-pad: clamp(1.25rem, 2.4cqi, 2rem);
+  --radius: 4px;
+  --measure: 42rem;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+}
+
+/* Every breakpoint asks for the width of this box, so a page can be previewed at any size. */
+.sheet {
+  container: sheet / inline-size;
+  min-height: 100vh;
+  background: var(--color-bg);
+  color: var(--color-text);
+  font: 400 var(--text-body) / 1.5 var(--font-body);
+  overflow-wrap: break-word;
+}
+
+.sheet h1,
+.sheet h2,
+.sheet h3 {
+  margin: 0;
+  font-weight: 500;
+  line-height: 1.12;
+  letter-spacing: -0.012em;
+}
+
+.sheet h1 {
+  font-size: var(--text-page);
+  line-height: 1.02;
+  letter-spacing: -0.022em;
+}
+
+.sheet h2 {
+  font-size: var(--text-title);
+}
+
+/* Low weight on purpose, so layout classes can set the rhythm. */
+:where(.sheet) p,
+:where(.sheet) figure {
+  margin: 0;
+}
+
+.sheet p {
+  text-wrap: pretty;
+}
+
+.sheet a {
+  color: var(--color-link);
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.18em;
+}
+
+.sheet a:hover {
+  text-decoration-thickness: 2px;
+}
+
+.sheet :focus-visible {
+  outline: 2px solid var(--color-text);
+  outline-offset: 4px;
+}
+
+main {
+  display: block;
+  padding: 0 var(--gutter) var(--space-xl);
+}
+
+main:focus {
+  outline: none;
+}
+
+.lead {
+  font-size: var(--text-lead);
+  line-height: 1.24;
+  letter-spacing: -0.008em;
+  text-wrap: pretty;
+}
+
+.lead {
+  color: var(--color-muted);
+}
+
+.panel {
+  border: 1px solid var(--color-line);
+  border-radius: var(--radius);
+  background: var(--color-panel);
+}
+
+.section {
+  padding-top: var(--space-xl);
+}
+
+.section > h2 {
+  margin-bottom: 2rem;
+}
+
+.section > .lead {
+  max-width: 38em;
+  margin: -0.75rem 0 2rem;
+}
+
+.visually-hidden {
+  position: absolute;
+  clip-path: inset(50%);
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+}
+
+.muted {
+  color: var(--color-muted);
+}
+
+.label {
+  font: 400 var(--text-label) / 1.35 var(--font-label);
+}
+
+.tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin: 0;
+  padding: 0;
+  font: 400 var(--text-label) / 1.35 var(--font-label);
+  list-style: none;
+}
+
+.tags li {
+  padding: 0.15rem 0.55rem;
+  border: 1px solid var(--color-line);
+  border-radius: 3px;
+  color: var(--color-muted);
+}
+
+.sheet .site-header {
+  position: sticky;
+  z-index: 2;
+  top: -2.75rem;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 0 var(--space-l);
+  padding: 0 var(--gutter);
+  border-bottom: 1px solid var(--color-line);
+  background: var(--color-bg);
+  font: 400 var(--text-label) / 1.35 var(--font-label);
+}
+
+.site-header .site-name {
+  font-weight: 600;
+}
+
+.site-header ul,
+.site-footer ul {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 clamp(0.75rem, 2.4cqi, 2rem);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.sheet .site-header a,
+.site-footer li a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 2.75rem;
+}
+
+.sheet .site-header a {
+  text-decoration: none;
+}
+
+.sheet .site-header a:hover {
+  text-decoration: underline;
+}
+
+.sheet .site-header a[aria-current] {
+  box-shadow: inset 0 -2px var(--color-text);
+}
+
+.site-footer {
+  padding: var(--space-l) var(--gutter);
+  border-top: 1px solid var(--color-line);
+}
+
+.site-footer .email {
+  display: inline-block;
+  margin: 0.4rem 0 1rem;
+  font-size: clamp(1.25rem, 1.15rem + 0.4cqi, 1.5rem);
+  line-height: 1.2;
+}
+
+.sheet .site-footer h2,
+.site-footer ul {
+  font: 400 var(--text-label) / 1.35 var(--font-label);
+  letter-spacing: 0;
+}
+
+.skip-link {
+  position: absolute;
+  z-index: 1;
+  left: var(--space-s);
+  top: var(--space-s);
+  padding: var(--space-s);
+  background: var(--color-bg);
+}
+
+.skip-link:not(:focus) {
+  clip-path: inset(50%);
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+}
+
+.page-head {
+  padding: clamp(2.5rem, 6cqi, 5.5rem) 0 clamp(2.5rem, 5cqi, 4.5rem);
+}
+
+.page-head h1 {
+  max-width: 15em;
+  text-wrap: balance;
+}
+
+.page-head .lead {
+  max-width: 32em;
+  margin-top: 1.25rem;
+}
+
+/* Reading layout: headings hang in the margin, text keeps one measure, figures may use the full width. */
+.prose {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.prose > * {
+  grid-column: 1;
+  min-width: 0;
+}
+
+.prose > h2 {
+  margin-top: var(--space-l);
+}
+
+.prose > :where(p, ul, ol, pre, h3, dl) {
+  max-width: var(--measure);
+  margin: 0.9rem 0 0;
+}
+
+.prose > .label + p,
+.prose > pre + p {
+  margin-top: 1.4rem;
+}
+
+.prose ul {
+  padding: 0;
+  list-style: none;
+}
+
+.prose li + li {
+  margin-top: 0.7rem;
+}
+
+.prose > figure {
+  margin: 2.5rem 0 1rem;
+}
+
+.sheet pre {
+  /* Lines wrap, so nothing hides behind a sideways scroll. */
+  overflow-wrap: anywhere;
+  white-space: pre-wrap !important;
+  max-width: 100%;
+  padding: 1.25rem;
+  border: 1px solid var(--color-line);
+  border-radius: var(--radius);
+  background: var(--color-panel);
+  font: 400 clamp(0.8125rem, 0.75rem + 0.25cqi, 0.9375rem) / 1.65 var(--font-code);
+}
+
+.bar-study {
+  background: var(--color-bar-study);
+  color: var(--color-on-study);
+}
+.bar-past {
+  background: var(--color-bar-past);
+  color: var(--color-on-past);
+}
+.bar-recent {
+  background: var(--color-bar-recent);
+}
+.bar-now {
+  background: var(--color-bar-now);
+}
+
+.facts {
+  display: grid;
+  grid-template-columns: max-content minmax(0, 1fr);
+  gap: 0.35rem 1.5rem;
+  margin: 2rem 0 0;
+  font: 400 var(--text-label) / 1.4 var(--font-label);
+}
+
+.facts dd {
+  margin: 0;
+}
+
+.facts dt {
+  color: var(--color-muted);
+}
+
+@container sheet (min-width: 60rem) {
+  .prose {
+    grid-template-columns: 34.6% minmax(0, 1fr);
+  }
+
+  .prose > * {
+    grid-column: 2;
+  }
+
+  .prose > h2 {
+    /* Two rows, so a long heading does not push the first two blocks apart. */
+    grid-row: span 2;
+    grid-column: 1;
+    max-width: 9em;
+    margin-top: 3.6rem;
+  }
+
+  .prose > h2 + * {
+    margin-top: 4rem;
+  }
+
+  .prose > figure {
+    grid-column: 1 / -1;
+    margin: 4rem 0 0;
+  }
+
+  .prose > figure + * {
+    margin-top: 3rem;
+  }
+}
+
+@container sheet (min-width: 48rem) {
+  .sheet .site-header {
+    top: 0;
+  }
+  .sheet .site-header a {
+    min-height: 4rem;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  html {
+    scroll-behavior: smooth;
+  }
+}
+
+html {
+  scroll-padding-top: 5.5rem;
+}

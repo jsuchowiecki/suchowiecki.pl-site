@@ -1,0 +1,100 @@
+---
+import '../styles/fonts.css';
+import '../styles/global.css';
+import { getVisibleCaseStudies } from '../lib/case-studies';
+import { isPublicRelease, navigation, site } from '../lib/site';
+
+interface Props {
+  title?: string;
+  description?: string;
+  type?: 'website' | 'article';
+  noindex?: boolean;
+}
+
+const { title, description = site.description, type = 'website', noindex = false } = Astro.props;
+const fullTitle = title ? `${title} | ${site.name}` : `${site.name}, ${site.role}`;
+const hasCaseStudies = (await getVisibleCaseStudies()).length > 0;
+const menu = navigation.filter(({ href }) => href !== '/engineering/' || hasCaseStudies);
+const image = new URL('/og.png', Astro.site).href;
+const canonical = new URL(Astro.url.pathname, Astro.site).href;
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{fullTitle}</title>
+    <meta name="description" content={description} />
+    {(noindex || !isPublicRelease) && <meta name="robots" content="noindex, nofollow" />}
+    <link rel="canonical" href={canonical} />
+    <link rel="icon" href="/favicon.ico" sizes="32x32" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="sitemap" href="/sitemap-index.xml" />
+    <meta property="og:type" content={type} />
+    <meta property="og:site_name" content={site.name} />
+    <meta property="og:title" content={fullTitle} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonical} />
+    <meta property="og:image" content={image} />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta
+      property="og:image:alt"
+      content={`${site.name}, ${site.role}. ${site.tools.join(', ')}.`}
+    />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="color-scheme" content="dark" />
+  </head>
+  <body>
+    <div class="sheet">
+      <a class="skip-link" href="#main">
+        Skip to content
+      </a>
+      <header class="site-header">
+        <a class="site-name" href="/">
+          suchowiecki.pl
+        </a>
+        <nav aria-label="Main">
+          <ul>
+            {menu.map(({ href, label }) => (
+              <li>
+                <a
+                  href={href}
+                  aria-current={
+                    Astro.url.pathname === href
+                      ? 'page'
+                      : Astro.url.pathname.startsWith(href)
+                        ? 'true'
+                        : undefined
+                  }
+                >
+                  {label}
+                </a>
+              </li>
+            ))}
+          </ul>
+        </nav>
+      </header>
+      <main id="main" tabindex="-1">
+        <slot />
+      </main>
+      <footer class="site-footer" id="contact">
+        <h2>Contact</h2>
+        {site.email && (
+          <a class="email" href={`mailto:${site.email}`}>
+            {site.email}
+          </a>
+        )}
+        <ul>
+          <li>
+            <a href={site.linkedin}>LinkedIn</a>
+          </li>
+          <li>
+            <a href={site.github}>GitHub</a>
+          </li>
+        </ul>
+      </footer>
+    </div>
+  </body>
+</html>

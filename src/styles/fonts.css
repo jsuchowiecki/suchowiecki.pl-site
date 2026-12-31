@@ -1,0 +1,8 @@
+/*
+ * Atkinson Hyperlegible Next: everything people read. Drawn for the Braille Institute so that similar
+ * letters and digits, such as O and 0 or l and 1, stay distinct.
+ * B612 Mono: code only. It has no Polish letters, so never use it for names or prose.
+ */
+@import '@fontsource-variable/atkinson-hyperlegible-next/wght.css';
+@import '@fontsource-variable/atkinson-hyperlegible-next/wght-italic.css';
+@import '@fontsource/b612-mono/latin-400.css';

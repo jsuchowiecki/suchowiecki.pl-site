@@ -1,0 +1,120 @@
+---
+/** Case study cards. The first is wide, and so is the last when it would stand alone in its row. */
+import type { CollectionEntry } from 'astro:content';
+import CaseFigure from './CaseFigure.astro';
+import CaseResult from './CaseResult.astro';
+
+interface Props {
+  cases: CollectionEntry<'caseStudies'>[];
+  heading: 'h2' | 'h3';
+}
+const { cases, heading: Heading } = Astro.props;
+---
+
+<div class="cases">
+  {cases.map(({ id, data }) => (
+    <article class="panel">
+      <div class="case-figure">
+        <CaseFigure id={id} />
+      </div>
+      <div class="case-text">
+        <p class="label muted">{data.product}</p>
+        <Heading class="case-title">
+          <a href={`/engineering/${id}/`}>{data.title}</a>
+        </Heading>
+        <p>{data.summary}</p>
+        {data.result && <CaseResult {...data.result} />}
+        <ul class="tags" aria-label="Stack">
+          {data.stack.map((tool) => (
+            <li>{tool}</li>
+          ))}
+        </ul>
+      </div>
+    </article>
+  ))}
+</div>
+
+<style is:global>
+  .cases {
+    display: grid;
+    gap: 1.5rem;
+  }
+  .cases article {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    transition: border-color 200ms ease-out;
+  }
+  .cases article:hover,
+  .cases article:focus-within {
+    border-color: var(--color-muted);
+  }
+  .case-text {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    gap: 0.75rem;
+    padding: var(--card-pad);
+  }
+  /* The figure above already brings its own space. */
+  .case-figure + .case-text {
+    padding-top: 0.25rem;
+  }
+  .sheet .case-title {
+    font-size: var(--text-card);
+    line-height: 1.2;
+    text-wrap: balance;
+  }
+  .sheet .case-title a {
+    text-decoration: none;
+  }
+  /* The whole card is the link target. */
+  .case-title a::after {
+    position: absolute;
+    inset: 0;
+    content: '';
+  }
+  .case-text .tags {
+    margin-top: auto;
+    padding-top: 0.5rem;
+  }
+  @container sheet (min-width: 48rem) {
+    .cases {
+      grid-template-columns: 1fr 1fr;
+    }
+    /* Figure and text take a row each, so two cards side by side line up. */
+    .cases article {
+      display: grid;
+      grid-template-rows: subgrid;
+      grid-row: span 2;
+      row-gap: 0;
+    }
+    .case-figure {
+      display: grid;
+    }
+    .cases article:first-child,
+    .cases article:nth-child(even):last-child {
+      grid-template-rows: auto;
+      grid-row: span 1;
+      grid-template-columns: 1fr 1fr;
+      grid-column: 1 / -1;
+    }
+    .cases article:first-child .case-text,
+    .cases article:nth-child(even):last-child .case-text {
+      padding-top: var(--card-pad);
+    }
+    .cases article:first-child .case-figure {
+      order: 1;
+    }
+    .cases article:first-child .figure,
+    .cases article:nth-child(even):last-child .figure {
+      height: 100%;
+    }
+  }
+  @container sheet (min-width: 78rem) {
+    .cases .figure-panes {
+      grid-template-columns: 1fr 1fr;
+    }
+  }
+</style>

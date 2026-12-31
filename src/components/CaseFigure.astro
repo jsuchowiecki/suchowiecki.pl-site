@@ -1,0 +1,142 @@
+---
+/** One drawing per case study: it shows the problem, not a product screen. Data in it is invented. */
+interface Props {
+  id: string;
+}
+const { id } = Astro.props;
+type Line = [text: string, mark?: 'before' | 'differs' | undefined];
+const panes = {
+  'green-but-wrong': {
+    label:
+      'A test asks for express delivery. The snapshot it approved says the service was standard.',
+    columns: [
+      {
+        name: 'The weak test sends',
+        lines: [
+          ['{'],
+          ['  "zone": "domestic",'],
+          ['  "weight_kg": 2,'],
+          ['  "express": true', 'before'],
+          ['}'],
+        ] as Line[],
+      },
+      {
+        name: 'Its approved snapshot',
+        lines: [
+          ["'delivery_days': 3,"],
+          ["'price_cents': 900,"],
+          ["'service': 'standard',", 'differs'],
+          [' '],
+          [' '],
+        ] as Line[],
+      },
+    ],
+  },
+}[id];
+
+/** A decaying burst of sound, drawn as mirrored lines. */
+const burst = (x: number, height: number) =>
+  Array.from({ length: 13 }, (_, i) => ({
+    x: x + i * 7,
+    h: Math.max(3, height * Math.exp(-i / 3.6) * (i % 2 ? 0.72 : 1)),
+  }));
+const quiet = Array.from({ length: 78 }, (_, i) => ({ x: 6 + i * 7, h: 2 + ((i * 7) % 5) * 0.7 }));
+---
+
+{panes && (
+  <div class="figure figure-panes" role="img" aria-label={panes.label}>
+    {panes.columns.map(({ name, lines }) => (
+      <div class="figure-pane">
+        <span>{name}</span>
+        <pre>{lines.map(([text, mark]) => (
+          <span class:list={['line', mark]}>{text}</span>
+        ))}</pre>
+      </div>
+    ))}
+  </div>
+)}
+
+{id === 'shot-timer' && (
+  <svg
+    class="figure"
+    viewBox="0 0 560 250"
+    role="img"
+    aria-label="Sound level over time. A loud shot is followed by a quieter second sound about 149 milliseconds later: the bullet hitting the target."
+  >
+    {quiet.map(({ x, h }) => (
+      <line class="wave-low" x1={x} x2={x} y1={132 - h} y2={132 + h} />
+    ))}
+    {burst(132, 86).map(({ x, h }) => (
+      <line class="wave" x1={x} x2={x} y1={132 - h} y2={132 + h} />
+    ))}
+    {burst(328, 48).map(({ x, h }) => (
+      <line class="wave-hit" x1={x} x2={x} y1={132 - h} y2={132 + h} />
+    ))}
+    <text x="132" y="34">
+      Shot
+    </text>
+    <text x="328" y="72">
+      Bullet hits the target
+    </text>
+    <path class="measure" d="M132 226v12M328 226v12M132 232H328" />
+    <text x="230" y="222" text-anchor="middle">
+      149 ms
+    </text>
+  </svg>
+)}
+
+<style is:global>
+  .figure {
+    display: block;
+    width: 100%;
+  }
+  .figure text {
+    fill: var(--color-text);
+    font: 400 16px var(--font-label);
+  }
+  .figure .measure {
+    fill: none;
+    stroke: var(--color-muted);
+    stroke-width: 1.5;
+  }
+  .figure [class^='wave'] {
+    stroke: var(--color-bar-recent);
+    stroke-width: 2;
+    stroke-linecap: round;
+  }
+  .figure .wave-low {
+    stroke: var(--color-bar-past);
+  }
+  .figure .wave-hit {
+    stroke: var(--color-accent);
+  }
+  .figure-panes {
+    display: grid;
+    align-content: center;
+    gap: 1rem;
+    padding: var(--card-pad);
+    font: 400 var(--text-label) / 1.3 var(--font-label);
+  }
+  .sheet .figure-panes pre {
+    margin: 0.5rem 0 0;
+    padding: 0.75rem 0;
+    background: var(--color-bg);
+    font-size: 0.875rem;
+    line-height: 1.7;
+  }
+  .figure-panes .line {
+    display: block;
+    padding: 0 0.9rem;
+  }
+  .figure-panes .before,
+  .figure-panes .differs {
+    background: var(--color-raised);
+  }
+  .figure-panes .before {
+    box-shadow: inset 2px 0 var(--color-bar-recent);
+  }
+  .figure-panes .differs {
+    box-shadow: inset 2px 0 var(--color-accent);
+    color: var(--color-accent);
+  }
+</style>

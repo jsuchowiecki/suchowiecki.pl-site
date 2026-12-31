@@ -1,0 +1,55 @@
+---
+import Copy from '../components/Copy.astro';
+import Highlights from '../components/Highlights.astro';
+import Skills from '../components/Skills.astro';
+import Base from '../layouts/Base.astro';
+import { formatMonth } from '../lib/dates';
+import { getJobs } from '../lib/jobs';
+
+const jobs = await getJobs();
+---
+
+<Base title="Experience" description="Roles in healthcare software since January 2019.">
+  <header class="page-head">
+    <h1>Experience</h1>
+  </header>
+  {jobs.map(({ id, data, roles }) => (
+    <section class="prose job" aria-labelledby={id}>
+      <h2 id={id}>{data.url ? <a href={data.url}>{data.company}</a> : data.company}</h2>
+      <ul class="label">
+        {roles.map((role) => (
+          <li>
+            {role.title}, <time datetime={role.start}>{formatMonth(role.start)}</time> to{' '}
+            {role.end ? <time datetime={role.end}>{formatMonth(role.end)}</time> : 'today'}
+          </li>
+        ))}
+      </ul>
+      <p class="job-summary">
+        <Copy text={data.summary} />
+      </p>
+      <div class="job-work">
+        <Highlights highlights={data.highlights} />
+      </div>
+    </section>
+  ))}
+  <Skills />
+</Base>
+
+<style is:global>
+  .job .job-summary {
+    color: var(--color-muted);
+  }
+  .job .job-work {
+    max-width: var(--measure);
+    margin-top: 1.25rem;
+  }
+  .job .job-work ul {
+    margin: 0;
+    border-bottom: 1px solid var(--color-line);
+  }
+  .job .job-work li {
+    margin: 0;
+    padding: 0.85rem 0;
+    border-top: 1px solid var(--color-line);
+  }
+</style>

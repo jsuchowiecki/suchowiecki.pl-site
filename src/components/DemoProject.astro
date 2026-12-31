@@ -1,0 +1,17 @@
+---
+/** The public demo of weak and strong API tests. */
+import { site } from '../lib/site';
+---
+
+<section class="prose" aria-labelledby="demo">
+  <h2 id="demo">Demo: green but wrong</h2>
+  <p>
+    A small Python project with an invented parcel price API, two test suites and six planted
+    defects. The weak suite misses three of them, and refreshing its snapshots approves the other
+    three. The strong suite catches five. The sixth gets through after a refresh, because only a
+    person reading the difference would notice it.
+  </p>
+  <p>
+    <a href={site.demoRepository}>See the code on GitHub</a>
+  </p>
+</section>

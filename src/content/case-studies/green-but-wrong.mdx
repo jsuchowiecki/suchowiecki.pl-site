@@ -1,0 +1,55 @@
+---
+title: Green but wrong
+summary: Two snapshot test suites for one API, both green. I planted six defects to see which suite notices them, and what a snapshot refresh does.
+published: 2026-12-31
+product: Demo with an invented parcel price API
+role: Author
+stack: [Python, pytest, Syrupy]
+result:
+  { value: '5 of 6, up from 0', label: 'planted defects still caught after a snapshot refresh' }
+draft: false
+confidentialityReviewed: true
+---
+
+## Problem
+
+A snapshot test compares a response with one that somebody approved earlier. It is cheap to write and it watches every field.
+
+It can also stay green while the API is wrong, in two ways. The test may never have checked the thing it is named after. Or the test fails, and someone in a hurry refreshes the snapshots, which approves whatever the API returns now.
+
+I wanted a small example of both that anyone can run.
+
+## Decision
+
+I built an invented API that quotes parcel deliveries, and two pytest suites for it. Both use Syrupy snapshots and both have the same four tests. A weak test compares the whole response with its snapshot. A strong test first asserts the rule it exists to protect, then lets the snapshot watch the rest.
+
+A script plants six defects in the API, one at a time, and runs both suites before and after a snapshot refresh.
+
+The rules come before the snapshot on purpose. When a rule is broken, the test stops there, so the wrong response is never recorded and a refresh can’t turn the test green.
+
+```python
+def test_express(api: httpx.Client, snapshot: SnapshotAssertion) -> None:
+    standard = create_quote(api, zone="domestic", weight_kg=2)
+    express = create_quote(api, zone="domestic", weight_kg=2, service="express")
+
+    assert express["service"] == "express"
+    assert express["price_cents"] - standard["price_cents"] == 1200
+    assert express["delivery_days"] < standard["delivery_days"]
+    assert express == snapshot
+```
+
+## Result
+
+The weak suite never sees three of the six defects. It sees the other three, and a refresh approves them. The strong suite catches five, and a refresh doesn’t change that.
+
+The express test is the clearest case. The weak test sends `"express": true`, but the API expects `"service": "express"` and ignores fields it doesn’t know. The test has compared a standard quote with a standard quote since the day it was written, and its snapshot said `'service': 'standard'` all along.
+
+Two defects hide in fields that change on every call. Both suites store only the type of the quote id and of the creation time. That keeps the snapshots stable, and it also hides an id that never changes and a clock that has stopped. The strong test asks for two quotes and requires two ids, and it requires the creation time to fall inside the request.
+
+The sixth defect gets past the strong suite too. A delivery arrives one day late, and no rule states the number of days, so only the snapshot knows it. Assertions protect the rules someone wrote down. For everything else, a person has to read the difference before updating.
+
+The code is on [GitHub](https://github.com/jsuchowiecki/green-but-wrong). `uv run demo.py` prints the whole table.
+
+## What I would change
+
+I chose the defects myself, so the table makes a point and is no measure of either suite. A mutation testing tool plants defects without knowing the tests, and that would give a number I didn’t pick.

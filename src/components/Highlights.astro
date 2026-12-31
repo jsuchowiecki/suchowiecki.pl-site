@@ -1,0 +1,40 @@
+---
+/** What was done in one job. A highlight can lead to its case study once that one is on the site. */
+import { getCollection, type CollectionEntry } from 'astro:content';
+import { getVisibleCaseStudies } from '../lib/case-studies';
+import Copy from './Copy.astro';
+
+interface Props {
+  highlights: CollectionEntry<'experience'>['data']['highlights'];
+}
+const cases = await getVisibleCaseStudies();
+const known = new Set((await getCollection('caseStudies')).map(({ id }) => id));
+for (const { caseStudy } of Astro.props.highlights) {
+  if (caseStudy && !known.has(caseStudy)) throw new Error(`Unknown case study "${caseStudy}"`);
+}
+const items = Astro.props.highlights.map(({ text, caseStudy }) => ({
+  text,
+  study: cases.find(({ id }) => id === caseStudy),
+}));
+---
+
+<ul>
+  {items.map(({ text, study }) => (
+    <li>
+      <Copy text={text} />
+      {study && (
+        <a class="highlight-link" href={`/engineering/${study.id}/`}>
+          {study.data.title}
+        </a>
+      )}
+    </li>
+  ))}
+</ul>
+
+<style is:global>
+  .highlight-link {
+    display: block;
+    width: fit-content;
+    margin-top: 0.25rem;
+  }
+</style>

@@ -1,0 +1,46 @@
+---
+/** The recorded run of this site's own tests. On Engineering, or on About while there is no Engineering page. */
+import { lastRun as run } from '../lib/last-run';
+import RunChart from './RunChart.astro';
+
+const runDate = new Date(run.date).toLocaleDateString('en-GB', { dateStyle: 'long' });
+const runSeconds = Math.round(Math.max(...run.steps.map(({ to }) => to)) / 1000);
+---
+
+<section class="checks" aria-labelledby="checks">
+  <div>
+    <h2 id="checks">This site has its own tests</h2>
+    <p>
+      They check the dates on the career chart, the layout from 320 to 1920 pixels wide, the links
+      between pages and accessibility.
+    </p>
+  </div>
+  <RunChart
+    steps={run.steps}
+    caption={`Recorded on ${runDate}. ${run.tests} browser tests passed, ${runSeconds} seconds in total.`}
+  />
+</section>
+
+<style is:global>
+  .checks {
+    display: grid;
+    gap: 2.5rem;
+    padding-top: var(--space-xl);
+  }
+  .checks h2 {
+    text-wrap: balance;
+  }
+  .checks p {
+    max-width: var(--measure);
+    margin-top: 1.25rem;
+  }
+  @container sheet (min-width: 60rem) {
+    .checks {
+      grid-template-columns: 34.6% minmax(0, 1fr);
+      gap: 0;
+    }
+    .checks > div {
+      padding-right: 3rem;
+    }
+  }
+</style>

@@ -1,0 +1,110 @@
+---
+import { Image } from 'astro:assets';
+import skydiving from '../assets/skydiving.jpg';
+import DemoProject from '../components/DemoProject.astro';
+import SiteChecks from '../components/SiteChecks.astro';
+import Targets from '../components/Targets.astro';
+import Base from '../layouts/Base.astro';
+import { getVisibleCaseStudies } from '../lib/case-studies';
+
+const hasEngineeringPage = (await getVisibleCaseStudies()).length > 0;
+---
+
+<Base title="About" description="Education, certifications and interests of Jędrzej Suchowiecki.">
+  <header class="page-head">
+    <h1>About</h1>
+    <p class="lead">
+      I have a degree in biomedical engineering and have worked on healthcare software since 2019.
+    </p>
+  </header>
+  <div class="prose">
+    <h2>Education</h2>
+    <p>Wrocław University of Science and Technology</p>
+    <ul>
+      <li>MSc, Biomedical Engineering, specialisation in Health Informatics, 2019 to 2020</li>
+      <li>BSc, Biomedical Engineering, 2014 to 2018</li>
+    </ul>
+    <h2>Certifications</h2>
+    <ul>
+      <li>Cambridge Certificate in Advanced English, C1, 2023</li>
+    </ul>
+    <h2>Languages</h2>
+    <p>Polish (native), English (C1), Ukrainian (basic)</p>
+  </div>
+  {!hasEngineeringPage && (
+    <>
+      <SiteChecks />
+      <DemoProject />
+    </>
+  )}
+  <section class="outside" aria-labelledby="outside">
+    <div class="outside-text">
+      <h2 id="outside">Outside work</h2>
+      <ul>
+        <li>Olympic ISSF pistol shooting</li>
+        <li>Skydiving</li>
+        <li>Martial arts</li>
+      </ul>
+    </div>
+    <Targets />
+    <Image
+      class="outside-photo"
+      src={skydiving}
+      alt="Jędrzej Suchowiecki in freefall above the clouds, smiling, with fields and a town far below."
+      widths={[640, 960, 1280, 1760, 2560]}
+      sizes="(min-width: 80rem) 49rem, (min-width: 60rem) 63vw, (min-width: 48rem) 95vw, 168vw"
+      format="webp"
+      quality={78}
+    />
+  </section>
+</Base>
+
+<style is:global>
+  .outside {
+    display: grid;
+    gap: 2.5rem;
+    padding-top: var(--space-xl);
+  }
+  .sheet .outside-text ul {
+    display: grid;
+    gap: 0.5rem;
+    margin: 1.1rem 0 0;
+    padding: 0;
+    list-style: none;
+  }
+  .outside .targets {
+    max-width: 17rem;
+  }
+  /* On a narrow page the crop follows the jumper, who is in the upper right of the picture. */
+  .outside-photo {
+    display: block;
+    width: 100%;
+    height: auto;
+    aspect-ratio: 4 / 3;
+    border-radius: var(--radius);
+    background: var(--color-raised);
+    object-fit: cover;
+    object-position: 98% 0;
+  }
+  @container sheet (min-width: 48rem) {
+    .outside-photo {
+      aspect-ratio: 2560 / 1145;
+    }
+  }
+  @container sheet (min-width: 60rem) {
+    .outside {
+      grid-template-columns: 34.6% minmax(0, 1fr);
+      grid-template-rows: auto 1fr;
+      gap: 2rem 0;
+      align-items: start;
+    }
+    .outside-text {
+      align-self: start;
+      padding-right: 3rem;
+    }
+    .outside-photo {
+      grid-row: 1 / span 2;
+      grid-column: 2;
+    }
+  }
+</style>

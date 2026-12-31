@@ -1,0 +1,37 @@
+---
+title: Why my shot timer counted shots twice
+summary: The app heard the bullet hit the target and counted it as another shot. I worked out a new limit.
+published: 2026-12-26
+product: ISSF Pro Shot Timer
+role: Author
+stack: [Kotlin, Jetpack Compose, C++]
+result: { value: '300 ms, up from 150', label: 'how long the app ignores new sounds after a shot' }
+draft: false
+confidentialityReviewed: true
+---
+
+## Problem
+
+I shoot rapid fire pistol, which means timed series from 25 metres. ISSF Pro Shot Timer is the Android app I’m building for that training. It picks up shots through the microphone and shows reaction time and splits.
+
+At the range, almost every shot showed up twice, about 0.15 seconds apart. That’s worse than a crash, because a crash is obvious and these times looked believable.
+
+## Decision
+
+The second sound was the bullet hitting the target. At 25 metres, a .22 bullet takes about 76 ms to get there and the sound takes about 73 ms to come back, so 149 ms in total. The app ignored new sounds for 150 ms after each shot. The impact arrived right at that limit and often got through.
+
+The new limit had to be longer than the slowest impact and shorter than the gap between two real shots. With centrefire ammunition the impact can take up to about 166 ms, and the fastest real shots are about 0.8 seconds apart. I set the limit to 300 ms. The downside is that two shots closer together than that count as one.
+
+## Result
+
+By design, the impact no longer counts as a shot. I haven’t done the planned live-fire test yet, so I can’t say how accurate the app is at a real range.
+
+For now I have a benchmark that plays 2,000 simulated shots in 19 scenarios, including echo, someone shooting in the next lane and rising noise. The detection code is separate from the Android code, so I can run it without a phone. When I later replaced the detector, none of the scenarios got worse.
+
+The code is on [GitHub](https://github.com/jsuchowiecki/issf-pro-shot-timer).
+
+## What I would change
+
+I’d write down where a number like this comes from. The old limit depended on the distance to the target, and that’s easy to miss when all you see is a constant in the code.
+
+I’d also check that a regression test can fail. The one for this bug passed with the old 150 ms limit too. The simulated impact was too quiet for the detector to hear, so there was nothing to suppress. It now uses a louder impact, and a second test confirms that 150 ms counts the same sound twice.

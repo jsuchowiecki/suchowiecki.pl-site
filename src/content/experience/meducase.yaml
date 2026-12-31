@@ -1,0 +1,10 @@
+company: Meducase
+url: https://medcasereports.com
+partTime: true
+summary: 'I develop and maintain MedCaseReports.com, a bilingual clinical publishing platform: product features, the database, CI and releases.'
+roles:
+  - { title: 'Full-Stack Developer, part-time contract', start: '2026-08' }
+highlights:
+  - text: I built submission and peer review features in Next.js, TypeScript and PostgreSQL, and hardened the existing payment and DOI registration code.
+  - text: I set up GitHub Actions pipelines with static checks, secret scanning, unit, integration and Playwright tests.
+  - text: I write database migrations and the checks for them, and keep the deployment and rollback guides up to date.
