@@ -17,7 +17,10 @@ export async function getVisibleCaseStudies(): Promise<CollectionEntry<'caseStud
     'caseStudies',
     ({ id, data }) => id !== 'template' && (import.meta.env.DEV || isPublishable(data)),
   );
-  return entries.sort((a, b) => b.data.published.getTime() - a.data.published.getTime());
+  // Newest first. Case studies of the same day are listed by file name.
+  return entries.sort(
+    (a, b) => b.data.published.getTime() - a.data.published.getTime() || a.id.localeCompare(b.id),
+  );
 }
 
 /** Fails the build when a publishable case study lacks a section or reorders them. */

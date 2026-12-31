@@ -1,0 +1,56 @@
+---
+title: Waiting for green
+summary: A browser suite takes six minutes and a pull request waits twenty for it. I simulated a team with one test runner to compare four ways of running the suite.
+published: 2026-12-31
+product: Simulation of an invented team with one test runner
+role: Author
+stack: [TypeScript, Node.js]
+result: { value: '20 min to 2 min', label: 'median wait for a result, in the simulation' }
+draft: false
+confidentialityReviewed: true
+---
+
+## Problem
+
+A browser suite takes six or seven minutes. A pull request waits much longer for its result, because one runner takes the runs one at a time and they queue.
+
+The first ideas are usually to make the suite faster, or to cancel a run when a newer push arrives. I wrote a small simulation to compare them with a third one: run the browser suite after the merge.
+
+## Decision
+
+The team is invented: three pull requests an hour over an eight-hour day, one to four pushes each, and one runner. All of these numbers are inputs in one file, and none of them is a measurement.
+
+The simulation runs 250 workdays under four policies, with the same pushes for each:
+
+- the browser suite on every push,
+- the same with a suite 10% shorter,
+- a newer push cancels the older run of the same pull request,
+- a push runs only quick checks of one to two minutes, and the browser suite runs on the main branch after each merge. A running suite always finishes, and of the merges that arrive meanwhile the next run tests the newest.
+
+The runner is about 80 lines. I tested it on cases I could work out by hand, and against queueing theory: for jobs of a fixed length arriving at random, a formula gives the average time in the queue, and the simulated average has to be within 3% of it.
+
+## Result
+
+Minutes from a push to its result:
+
+```text
+                     median  1 in 10
+On every push        20 min   68 min
+Suite 10% shorter    14 min   48 min
+Newer cancels older   8 min   18 min
+After the merge       2 min    8 min
+```
+
+The suite is not what takes the time. The runner is busy about 80% of the day, pushes arrive in clumps, and the median push waits three times the length of the suite. With four pull requests an hour instead of three, the median goes from 20 to 47 minutes.
+
+A suite 10% shorter still leaves one push in ten waiting 48 minutes. Cancelling the older run has the best waits of the first three, but 30% of pushes never get a result.
+
+Running the suite after the merge removes the queue for pull requests. The cost comes after the merge: a failure that only a browser can show is found about 7 minutes after the merge, on the main branch. And 4% of merges are tested together with a later one, so a red run can point at two changes. I would accept that only with a second gate before production that runs every test.
+
+The code is on [GitHub](https://github.com/jsuchowiecki/case-studies/tree/main/waiting-for-green). `npm run demo` prints the tables.
+
+## What I would change
+
+The pushes are random and don’t react to results. Real people push again after a red run and stop pushing when the queue is long. I would replace the invented pushes with the queue and run times from a real CI history.
+
+There is one runner, and every run passes. A second runner is the other obvious fix, and flaky tests add load to every row. The simulation covers neither.

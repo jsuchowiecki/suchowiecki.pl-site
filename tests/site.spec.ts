@@ -278,25 +278,45 @@ test('the home page shows experience before the engineering work', async ({ page
   expect(await top('Engineering')).toBeLessThan(await top('About'));
 });
 
-for (const path of ['/', '/engineering/']) {
-  test(`${path} lists the API test demo first, and it has a full case study`, async ({ page }) => {
-    await page.goto(path);
-    const first = page.locator('.cases article').first().getByRole('link');
-    await expect(first).toHaveText('Green but wrong');
+const DEMOS = [
+  { title: 'After midnight', id: 'after-midnight', code: 'case-studies/tree/main/after-midnight' },
+  { title: 'Green but wrong', id: 'green-but-wrong', code: 'green-but-wrong' },
+  {
+    title: 'Waiting for green',
+    id: 'waiting-for-green',
+    code: 'case-studies/tree/main/waiting-for-green',
+  },
+];
 
-    await first.click();
-    await expect(page).toHaveURL('/engineering/green-but-wrong/');
-    await expect(page.getByRole('article').getByRole('heading', { level: 2 })).toHaveText([
-      'Problem',
-      'Decision',
-      'Result',
-      'What I would change',
+for (const path of ['/', '/engineering/']) {
+  test(`${path} lists the three demos before the shot timer`, async ({ page }) => {
+    await page.goto(path);
+
+    await expect(page.locator('.cases article .case-title')).toHaveText([
+      ...DEMOS.map(({ title }) => title),
+      /shot timer/i,
     ]);
-    await expect(page.getByRole('article').getByRole('link', { name: 'GitHub' })).toHaveAttribute(
-      'href',
-      'https://github.com/jsuchowiecki/green-but-wrong',
-    );
   });
+
+  for (const { title, id, code } of DEMOS) {
+    test(`${path} links "${title}" to a full case study with its code`, async ({ page }) => {
+      await page.goto(path);
+      await page.locator('.cases article').getByRole('link', { name: title, exact: true }).click();
+
+      await expect(page).toHaveURL(`/engineering/${id}/`);
+      await expect(page.getByRole('article').getByRole('heading', { level: 2 })).toHaveText([
+        'Problem',
+        'Decision',
+        'Result',
+        'What I would change',
+      ]);
+      await expect(page.getByRole('article').getByRole('link', { name: 'GitHub' })).toHaveAttribute(
+        'href',
+        `https://github.com/jsuchowiecki/${code}`,
+      );
+      await expect(page.getByRole('article').getByRole('figure')).toBeVisible();
+    });
+  }
 }
 
 test('the icon is there as SVG and as ICO for browsers that ask for /favicon.ico', async ({

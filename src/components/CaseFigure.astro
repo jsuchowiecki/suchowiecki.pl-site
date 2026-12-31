@@ -6,6 +6,42 @@ interface Props {
 const { id } = Astro.props;
 type Line = [text: string, mark?: 'before' | 'differs' | undefined];
 const panes = {
+  'after-midnight': {
+    label:
+      'The server prints 15 January 2026 for an article. A browser in New York prints 14 January 2026 for the same article.',
+    columns: [
+      {
+        name: 'The server, in UTC',
+        lines: [['<time>'], ['  15 January 2026', 'before'], ['</time>']] as Line[],
+      },
+      {
+        name: 'A browser in New York',
+        lines: [['<time>'], ['  14 January 2026', 'differs'], ['</time>']] as Line[],
+      },
+    ],
+  },
+  'waiting-for-green': {
+    label:
+      'With the browser suite on every push, the median push waits 20 minutes and one in ten waits 68. With the suite after the merge, 2 and 8 minutes.',
+    columns: [
+      {
+        name: 'Browser suite on every push',
+        lines: [
+          ['suite      6 to 7 min'],
+          ['median     20 min', 'before'],
+          ['1 in 10    68 min', 'before'],
+        ] as Line[],
+      },
+      {
+        name: 'Browser suite after the merge',
+        lines: [
+          ['checks     1 to 2 min'],
+          ['median     2 min', 'differs'],
+          ['1 in 10    8 min', 'differs'],
+        ] as Line[],
+      },
+    ],
+  },
   'green-but-wrong': {
     label:
       'A test asks for express delivery. The snapshot it approved says the service was standard.',

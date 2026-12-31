@@ -1,0 +1,62 @@
+---
+title: After midnight
+summary: A browser test failed for a few hours after midnight UTC and passed for the rest of the day. I rebuilt it on an invented page to show that the test was right.
+published: 2026-12-31
+product: Demo with an invented article page
+role: Author
+stack: [TypeScript, Playwright, React]
+result: { value: '0 of 24, down from 5', label: 'hours of a day in which the test fails' }
+draft: false
+confidentialityReviewed: true
+---
+
+## Problem
+
+A browser test opens an article and fails on any console error. It fails when it runs shortly after midnight UTC, on changes that have nothing to do with the page, and it passes for the rest of the day.
+
+A test like that usually gets a retry or a skip. I rebuilt the situation on an invented article page, small enough to read in a few minutes, to show what the test was reporting.
+
+## Decision
+
+The page is rendered twice. The server writes the HTML, then React renders the card again in the browser and compares the two. The card formatted the publication day without naming a time zone:
+
+```ts
+new Intl.DateTimeFormat('en-GB', {
+  dateStyle: 'long',
+}).format(new Date(publishedAt));
+```
+
+Each machine then uses its own zone. An article published at 02:30 UTC on 15 January is “15 January” on a server in UTC and “14 January” in a browser in New York, and React reports a hydration error.
+
+The test ran its browser in a New York time zone, and its article was published “now”, the way seeded test data usually is. So it failed only while New York was still on the previous day.
+
+Two changes would have made it green: run the browser in UTC, or seed the article at noon. Both leave the card as it is, and readers west of UTC keep getting the error on real articles. I fixed the card. It now passes `timeZone: 'UTC'`, so every machine prints the same day.
+
+## Result
+
+The demo opens one article for every hour of 15 January, for readers in three time zones.
+
+```text
+Hours with a console error
+
+Old card
+  New York   00 01 02 03 04
+  London     none
+  Auckland   11 to 23
+Fixed card
+  all three  none
+```
+
+No test ran in Auckland. Readers there had the bug for half of the day anyway, and a browser pinned to UTC would have hidden it for good. On a July day the numbers are 4 hours for New York, 12 for Auckland and 1 for London.
+
+The test no longer depends on when it runs. It opens an article for each hour of a day in all three zones, and a unit test formats one instant with the process set to UTC, New York and Auckland. The old card stays in the code behind a query parameter, and two tests use it to show that the console check can still fail.
+
+While writing the demo I found a second way for this test to pass when it shouldn’t. The server’s HTML is on screen before React compares anything, so a test that waits only for the heading can read the console too early. The tests now wait for a mark that the card sets once React is done.
+
+The code is on [GitHub](https://github.com/jsuchowiecki/case-studies/tree/main/after-midnight). `npm run demo` prints the table.
+
+## What I would change
+
+Printing the UTC day is a choice. A reader in Auckland sees the day before their own calendar day for an article published late in the UTC day. For a publication date I accept that. For the time of an event I would render the date only in the browser.
+
+The demo runs in Chromium only. The bug is in the date, so I expect the same in other browsers, but I haven’t run them.
