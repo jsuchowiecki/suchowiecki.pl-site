@@ -1,6 +1,7 @@
 ---
 /** The recorded run of this site's own tests. On Engineering, or on About while there is no Engineering page. */
 import { lastRun as run } from '../lib/last-run';
+import { site } from '../lib/site';
 import RunChart from './RunChart.astro';
 
 const runDate = new Date(run.date).toLocaleDateString('en-GB', { dateStyle: 'long' });
@@ -13,6 +14,10 @@ const runSeconds = Math.round(Math.max(...run.steps.map(({ to }) => to)) / 1000)
     <p>
       They check the dates on the career chart, the layout from 320 to 1920 pixels wide, the links
       between pages and accessibility.
+    </p>
+    <p>
+      <a href={`${site.repository}/tree/main/tests`}>Read the tests on GitHub</a>, or see{' '}
+      <a href={`${site.repository}/actions/workflows/ci.yml`}>their runs</a>.
     </p>
   </div>
   <RunChart

@@ -247,6 +247,19 @@ test('/sitemap.xml exists for crawlers that look there and leads to every page',
   for (const { path } of pages) expect(urls).toContain(`<loc>https://suchowiecki.pl${path}</loc>`);
 });
 
+test('the section about this site’s tests links to their code and their runs', async ({ page }) => {
+  await page.goto('/engineering/');
+  const section = page.getByRole('region', { name: 'This site has its own tests' });
+  await expect(section.getByRole('link', { name: 'Read the tests on GitHub' })).toHaveAttribute(
+    'href',
+    'https://github.com/jsuchowiecki/suchowiecki.pl-site/tree/main/tests',
+  );
+  await expect(section.getByRole('link', { name: 'their runs' })).toHaveAttribute(
+    'href',
+    'https://github.com/jsuchowiecki/suchowiecki.pl-site/actions/workflows/ci.yml',
+  );
+});
+
 test('shared links have a picture', async ({ page, request }) => {
   await page.goto('/');
   const url = await page.locator('meta[property="og:image"]').getAttribute('content');

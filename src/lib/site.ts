@@ -6,6 +6,8 @@ export const site = {
   tools: ['Playwright', 'TypeScript', 'Python', 'pytest', 'GitLab CI/CD'],
   description:
     'Senior QA automation engineer working on healthcare software, from product code and test automation to CI pipelines and releases.',
+  /** Public copy of this site’s source. The tests are in its tests folder. */
+  repository: 'https://github.com/jsuchowiecki/suchowiecki.pl-site',
   /** Address of the public demo repository. */
   demoRepository: 'https://github.com/jsuchowiecki/green-but-wrong',
   city: 'Wrocław, Poland',

@@ -14,7 +14,7 @@ npm run verify   # all checks: format, types, build, dist, browser tests
 npm run record-run   # the same checks, timed for the chart of the last run
 ```
 
-Checks run on your machine. `npm ci` installs a pre-push hook that runs `npm run verify` and stops the push when a check fails.
+Checks run on your machine. `npm ci` installs a pre-push hook that runs `npm run verify` and stops the push when a check fails. The public copy of the repository runs the same checks in GitHub Actions on every push to `main` and on pull requests.
 
 ## Content
 

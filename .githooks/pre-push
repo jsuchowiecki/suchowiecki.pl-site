@@ -1,5 +1,5 @@
 #!/bin/sh
-# Runs every check before a push. The project has no cloud CI.
+# Runs every check before a push. The public copy runs the same checks in GitHub Actions.
 set -e
 if [ -n "$(git status --porcelain)" ]; then
   echo "Commit or stash your changes first, so the checks run on what you push." >&2
