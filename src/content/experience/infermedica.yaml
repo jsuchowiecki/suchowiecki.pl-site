@@ -1,13 +1,14 @@
 company: Infermedica
 location: Wrocław, Poland
 summary: I joined as the team’s first dedicated QA engineer and I’m still the only one. The team builds a medical knowledge platform and a public medical API, and I’m responsible for the quality of both.
+effect: A failed API or visual test now blocks the merge request, and the regression suite checks release candidates.
 roles:
   - { title: Senior Software Quality Assurance Engineer, level: Senior, start: '2023-01' }
   - { title: Software Quality Assurance Engineer, start: '2021-05', end: '2023-01' }
 highlights:
   - text: I set up the team’s automated API and end-to-end testing, its defect management and the release validation process.
-  - text: I built the API regression suite in Python, with pytest, Syrupy snapshots and Docker Compose, and I still lead it. Its tests are linked to requirements and check release candidates.
-  - text: 'I write and maintain the platform’s Playwright and TypeScript tests in GitLab CI/CD: end-to-end workflows, API contract checks and visual regression. The API and visual tests are required checks, so a failure blocks the merge request. I also investigate failures and fix flaky tests.'
+  - text: I built the API regression suite in Python, with pytest, Syrupy snapshots and Docker Compose, and I still lead it. Its tests are linked to requirements.
+  - text: 'I write and maintain the platform’s Playwright and TypeScript tests in GitLab CI/CD: end-to-end workflows, API contract checks and visual regression. I also investigate failures and fix flaky tests.'
   - text: I assess the risk of each release from automated results, exploratory testing and production errors in Sentry.
   - text: I review Python (Django) and TypeScript code and fix bugs in both the backend and the frontend.
   - text: I prepare verification documents for EU MDR compliance, and I moved one product’s test cases from TestRail to Xray.

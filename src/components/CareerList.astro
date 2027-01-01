@@ -32,6 +32,7 @@ const until = (end?: string) => (end ? formatMonth(end) : 'today');
         <p class="muted">
           <Copy text={data.summary} />
         </p>
+        {data.effect && <p>{data.effect}</p>}
         <details open={index === 0}>
           <summary>{end ? 'What I did there' : 'What I do there'}</summary>
           <Highlights highlights={data.highlights} />

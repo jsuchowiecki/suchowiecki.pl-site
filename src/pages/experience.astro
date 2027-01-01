@@ -27,6 +27,7 @@ const jobs = await getJobs();
       <p class="job-summary">
         <Copy text={data.summary} />
       </p>
+      {data.effect && <p class="job-summary">{data.effect}</p>}
       <div class="job-work">
         <Highlights highlights={data.highlights} />
       </div>

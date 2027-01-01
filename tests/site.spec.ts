@@ -344,3 +344,33 @@ test('the skydiving photo loads and has a description', async ({ page }) => {
     .poll(() => photo.evaluate((image: HTMLImageElement) => image.naturalWidth))
     .toBeGreaterThan(0);
 });
+
+const NDA_NOTE = 'My client work is under NDA, so the case studies use invented examples.';
+
+for (const path of ['/', '/engineering/']) {
+  test(`${path} says why the case studies use invented examples`, async ({ page }) => {
+    await page.goto(path);
+    const note = page.getByRole('main').getByText(NDA_NOTE);
+    await expect(note).toHaveCount(1);
+    await expect(note).toBeVisible();
+  });
+}
+
+for (const path of ['/', '/experience/']) {
+  test(`${path} states the effects of the main job before its details, and once`, async ({
+    page,
+  }) => {
+    await page.goto(path);
+    const effects = page.getByRole('main').locator('p').filter({
+      hasText:
+        'A failed API or visual test now blocks the merge request, and the regression suite checks release candidates.',
+    });
+    await expect(effects).toHaveCount(1);
+    await expect(effects).toBeVisible();
+    await expect(effects.locator('xpath=ancestor::details')).toHaveCount(0);
+
+    const text = await page.getByRole('main').innerText();
+    expect(text.match(/blocks the merge request/g)).toHaveLength(1);
+    expect(text.match(/release candidates/g)).toHaveLength(1);
+  });
+}

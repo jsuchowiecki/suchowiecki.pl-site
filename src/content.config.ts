@@ -15,6 +15,8 @@ const experience = defineCollection({
       partTime: z.boolean().default(false),
       /** One or two sentences for the career axis on the home page. */
       summary: z.string().min(1).max(260),
+      /** What changed because of the work. One sentence, shown before the list of tasks. */
+      effect: z.string().min(1).max(200).optional(),
       roles: z
         .array(
           z
