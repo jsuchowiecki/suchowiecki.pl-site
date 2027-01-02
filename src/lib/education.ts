@@ -1,12 +1,8 @@
-/** The CV gives years only, so each period is drawn from January to December. */
+/**
+ * Studies on the career axis. The CV gives years only, so a period is drawn from January to
+ * December. The axis starts with the first job, so the BSc is on the About page only.
+ */
 export const education = [
-  {
-    degree: 'BSc',
-    subject: 'Biomedical Engineering',
-    start: '2014-01',
-    end: '2019-01',
-    years: '2014 to 2018',
-  },
   {
     degree: 'MSc',
     subject: 'Biomedical Engineering',

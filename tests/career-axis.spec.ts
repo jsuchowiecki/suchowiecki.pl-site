@@ -1,6 +1,16 @@
 import { expect, test } from '@playwright/test';
 
-const monthsSince2014 = (year: number, month: number) => (year - 2014) * 12 + month - 1;
+/** The axis starts in January 2019, with the first job and the MSc. */
+const monthsOnAxis = (year: number, month: number) => (year - 2019) * 12 + month - 1;
+
+test('the axis starts in 2019 and shows the MSc as the only degree', async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto('/');
+  const chart = page.locator('.chart');
+  await expect(chart.locator('.chart-years span').first()).toHaveText('2019');
+  await expect(chart).toContainText('MSc');
+  await expect(chart).not.toContainText('BSc');
+});
 
 test('bars start and end at their dates on the wide axis', async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 900 });
@@ -21,9 +31,9 @@ test('bars start and end at their dates on the wide axis', async ({ page }) => {
   });
   const x = (months: number) => axis.left + (months / today) * axis.width;
   const expected = {
-    'Comarch Healthcare': [monthsSince2014(2019, 1), monthsSince2014(2021, 5)],
-    Infermedica: [monthsSince2014(2021, 5), today],
-    Meducase: [monthsSince2014(2026, 8), today],
+    'Comarch Healthcare': [monthsOnAxis(2019, 1), monthsOnAxis(2021, 5)],
+    Infermedica: [monthsOnAxis(2021, 5), today],
+    Meducase: [monthsOnAxis(2026, 8), today],
   };
   expect(bars.map(({ name }) => name)).toEqual(Object.keys(expected));
   for (const [i, [from, to]] of Object.values(expected).entries()) {

@@ -1,5 +1,5 @@
 /** First month on the career axis. */
-export const AXIS_START = '2014-01';
+export const AXIS_START = '2019-01';
 
 /** Set TIMELINE_TODAY=YYYY-MM to freeze the axis, for example in screenshot tests. */
 export const today = process.env['TIMELINE_TODAY'] ?? new Date().toISOString().slice(0, 7);
