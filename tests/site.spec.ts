@@ -374,3 +374,76 @@ for (const path of ['/', '/experience/']) {
     expect(text.match(/release candidates/g)).toHaveLength(1);
   });
 }
+
+const COUNTER = 'https://jsuchowiecki.goatcounter.com/count';
+
+test('every page has one script: the view counter, served by this site', async ({
+  page,
+  request,
+}) => {
+  for (const path of await builtPaths(request)) {
+    await page.goto(path);
+    const scripts = page.locator('script');
+    await expect(scripts, path).toHaveCount(1);
+    await expect(scripts).toHaveAttribute('src', '/count.js');
+    await expect(scripts).toHaveAttribute('data-goatcounter', COUNTER);
+  }
+});
+
+test('a visit to suchowiecki.pl is counted once, with its path, under the policy of the server', async ({
+  page,
+  request,
+}) => {
+  const policy = readFileSync('public/.htaccess', 'utf8').match(
+    /Content-Security-Policy "([^"]+)"/,
+  )?.[1];
+  // The live address is answered by the local build, so the counter sees the real host name.
+  await page.route('https://suchowiecki.pl/**', async (route) => {
+    const { pathname } = new URL(route.request().url());
+    const response = await request.get(pathname);
+    const headers = { ...response.headers(), 'content-security-policy': policy! };
+    await route.fulfill({ response, headers });
+  });
+  const views: URL[] = [];
+  await page.route(`${COUNTER}*`, async (route) => {
+    views.push(new URL(route.request().url()));
+    await route.fulfill({ status: 200, contentType: 'image/gif', body: '' });
+  });
+  const blocked: string[] = [];
+  page.on('console', (message) => {
+    if (/content.security.policy/i.test(message.text())) blocked.push(message.text());
+  });
+
+  await page.goto('https://suchowiecki.pl/engineering/');
+  await expect.poll(() => views.length).toBe(1);
+
+  // Pictures may still be loading through the route above when the view has been counted.
+  await page.unrouteAll({ behavior: 'ignoreErrors' });
+  expect(views[0]!.searchParams.get('p')).toBe('/engineering/');
+  expect(blocked).toEqual([]);
+});
+
+test('the tests themselves are not counted as views', async ({ page }) => {
+  const views: string[] = [];
+  await page.route('**://*.goatcounter.com/**', async (route) => {
+    views.push(route.request().url());
+    await route.abort();
+  });
+  const counterLoaded = page.waitForResponse('**/count.js');
+  await page.goto('/');
+  await counterLoaded;
+  await page.goto('/about/');
+  await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
+  expect(views).toEqual([]);
+});
+
+test('a page works when the counter is blocked', async ({ page }) => {
+  const errors: string[] = [];
+  page.on('pageerror', (error) => errors.push(error.message));
+  await page.route('**/count.js', (route) => route.abort());
+  await page.goto('/');
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Jędrzej Suchowiecki');
+  await page.getByRole('navigation').getByRole('link', { name: 'About' }).click();
+  await expect(page).toHaveURL(/\/about\/$/);
+  expect(errors).toEqual([]);
+});

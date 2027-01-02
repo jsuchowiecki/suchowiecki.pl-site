@@ -18,6 +18,8 @@ export const site = {
   email: 'jedrzej@suchowiecki.pl' as string,
   linkedin: 'https://www.linkedin.com/in/jedrzejsuchowiecki',
   github: 'https://github.com/jsuchowiecki',
+  /** Where public/count.js reports a page view. The policy in public/.htaccess names the same address. */
+  counter: 'https://jsuchowiecki.goatcounter.com/count',
 } as const;
 
 export const navigation = [

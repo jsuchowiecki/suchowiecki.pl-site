@@ -45,6 +45,7 @@ const canonical = new URL(Astro.url.pathname, Astro.site).href;
     />
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="color-scheme" content="dark" />
+    <script is:inline async src="/count.js" data-goatcounter={site.counter}></script>
   </head>
   <body>
     <div class="sheet">

@@ -4,3 +4,5 @@ node_modules/
 package-lock.json
 playwright-report/
 test-results/
+# An unchanged copy of https://gc.zgo.at/count.js
+public/count.js
